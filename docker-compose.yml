@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  log-cleaner:
+    build: .
+    container_name: log-cleaner
+    restart: unless-stopped
+    networks:
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.log-cleaner.rule=Host(`www.alexfanu.link`) && PathPrefix(`/json`)"
+      - "traefik.http.routers.log-cleaner.entrypoints=websecure"
+      - "traefik.http.routers.log-cleaner.tls=true"
+      - "traefik.http.routers.log-cleaner.tls.certresolver=letsencrypt"
+      - "traefik.http.middlewares.log-cleaner-stripprefix.stripprefix.prefixes=/json"
+      - "traefik.http.routers.log-cleaner.middlewares=log-cleaner-stripprefix"
+      - "traefik.http.services.log-cleaner.loadbalancer.server.port=8000"
+
+networks:
+  traefik-public:
+    external: true
